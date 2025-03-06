@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.min.js';
 
 // Scene setup
 const scene = new THREE.Scene();
@@ -186,9 +187,27 @@ scene.add(floor);
 const stashPileGroup = new THREE.Group();
 scene.add(stashPileGroup);
 
+// Create a physics world
+const world = new CANNON.World({
+    gravity: new CANNON.Vec3(0, -9.82, 0)
+});
+world.defaultContactMaterial.friction = 0.3;
+world.defaultContactMaterial.restitution = 0.1;
+
+// Create a ground plane for physics
+const groundShape = new CANNON.Plane();
+const groundBody = new CANNON.Body({
+    type: CANNON.Body.STATIC,
+    shape: groundShape
+});
+groundBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
+world.addBody(groundBody);
+
 // Function to create a random stash item
 function createStashItem(type, scale, position, rotation, color) {
     let geometry, material, mesh;
+    let shape; // For physics
+    let size; // For physics body size
     
     switch(type) {
         case 'sock':
@@ -570,7 +589,7 @@ function createStashItem(type, scale, position, rotation, color) {
                 
                 // Beanie rim
                 const beanieRim = new THREE.Mesh(
-                    new THREE.TorusGeometry(0.2 * scale, 0.03 * scale, 8, 24),
+                    new THREE.TorusGeometry(0.2 * scale, 0.03 * scale, 8, 16),
                     new THREE.MeshStandardMaterial({ 
                         color: color || 0x66CC66,
                         roughness: 0.9
@@ -823,8 +842,34 @@ function createStashItem(type, scale, position, rotation, color) {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     
-    // Add a collision sphere for physics representation (not visible)
-    mesh.userData.collisionRadius = 0.15 * scale;
+    // Create physics body
+    if (type === 'box' || type === 'wallet') {
+        // Use box shape for rectangular items
+        const dimensions = new CANNON.Vec3(0.15 * scale, 0.1 * scale, 0.15 * scale);
+        shape = new CANNON.Box(dimensions);
+    } else {
+        // Use sphere shape for most other items
+        const radius = 0.15 * scale;
+        shape = new CANNON.Sphere(radius);
+    }
+    
+    const body = new CANNON.Body({
+        mass: 0.5 * scale, // Weight based on size
+        position: new CANNON.Vec3(position.x, position.y + 1, position.z), // Start a bit higher to fall
+        shape: shape
+    });
+    
+    // Set initial rotation
+    const quaternion = new CANNON.Quaternion();
+    quaternion.setFromEuler(rotation.x, rotation.y, rotation.z);
+    body.quaternion.copy(quaternion);
+    
+    // Store reference to the mesh
+    body.userData = { mesh: mesh };
+    mesh.userData.body = body;
+    
+    // Add body to the world
+    world.addBody(body);
     
     return mesh;
 }
@@ -843,39 +888,13 @@ for (let i = 0; i < 50; i++) {
     const itemType = stashItems[Math.floor(Math.random() * stashItems.length)];
     const scale = 0.5 + Math.random() * 0.7;
     
-    // Random position within a circle
-    const radius = 2.5 * Math.sqrt(Math.random());
+    // Spread items more in a larger circle to avoid initial overlap
+    const radius = 3.5 * Math.sqrt(Math.random());
     const angle = Math.random() * Math.PI * 2;
     let x = radius * Math.cos(angle);
     let z = radius * Math.sin(angle);
-    let y = 0.05 + Math.random() * 0.1;
-    
-    // Simple collision detection and resolution
-    let collisionAttempts = 0;
-    const maxAttempts = 10;
-    let hasCollision = true;
-    
-    while (hasCollision && collisionAttempts < maxAttempts) {
-        hasCollision = false;
-        
-        for (const placedItem of placedItems) {
-            const dx = x - placedItem.position.x;
-            const dz = z - placedItem.position.z;
-            const distance = Math.sqrt(dx * dx + dz * dz);
-            const minDistance = (placedItem.userData.collisionRadius || 0.1) + 0.15 * scale;
-            
-            if (distance < minDistance) {
-                // Collision detected, adjust position slightly
-                hasCollision = true;
-                x += (Math.random() - 0.5) * 0.2;
-                z += (Math.random() - 0.5) * 0.2;
-                y += Math.random() * 0.05;
-                break;
-            }
-        }
-        
-        collisionAttempts++;
-    }
+    // Start higher to let physics drop them
+    let y = 1 + Math.random() * 2;
     
     // Random rotation
     const rotX = Math.random() * Math.PI;
@@ -914,43 +933,10 @@ const featureItems = [
     { type: 'food', scale: 1.8, pos: { x: 0.5, y: 0.12, z: -2.0 }, rot: { x: 0, y: 0, z: 0 }, color: 0xFF69B4 }
 ];
 
-// Apply the same collision detection for feature items
+// Modify feature items positioning to use physics
 for (const itemConfig of featureItems) {
-    let x = itemConfig.pos.x;
-    let z = itemConfig.pos.z;
-    let y = itemConfig.pos.y;
-    
-    // Check for collisions with already placed items
-    let collisionAttempts = 0;
-    const maxAttempts = 10;
-    let hasCollision = true;
-    
-    while (hasCollision && collisionAttempts < maxAttempts) {
-        hasCollision = false;
-        
-        for (const placedItem of placedItems) {
-            const dx = x - placedItem.position.x;
-            const dz = z - placedItem.position.z;
-            const distance = Math.sqrt(dx * dx + dz * dz);
-            const minDistance = (placedItem.userData.collisionRadius || 0.1) + 0.15 * itemConfig.scale;
-            
-            if (distance < minDistance) {
-                // Collision detected, adjust position slightly
-                hasCollision = true;
-                x += (Math.random() - 0.5) * 0.3;
-                z += (Math.random() - 0.5) * 0.3;
-                y += Math.random() * 0.05;
-                break;
-            }
-        }
-        
-        collisionAttempts++;
-    }
-    
-    // Update position
-    itemConfig.pos.x = x;
-    itemConfig.pos.z = z;
-    itemConfig.pos.y = y;
+    // Position them higher and let them fall
+    itemConfig.pos.y = 2 + Math.random();
     
     const stashItem = createStashItem(
         itemConfig.type,
@@ -1030,6 +1016,18 @@ window.addEventListener('resize', () => {
 // Animation loop
 function animate() {
     requestAnimationFrame(animate);
+    
+    // Update physics
+    world.step(1/60);
+    
+    // Update mesh positions based on physics bodies
+    for (const item of placedItems) {
+        if (item.userData.body) {
+            const body = item.userData.body;
+            item.position.copy(body.position);
+            item.quaternion.copy(body.quaternion);
+        }
+    }
     
     // Update orbit controls
     controls.update();
