@@ -176,7 +176,7 @@ ferretBody.add(rightEye);
 // Add a simple floor
 const floorGeometry = new THREE.CircleGeometry(5, 32);
 const floorMaterial = new THREE.MeshStandardMaterial({ 
-    color: 0x8B4513, 
+    color: 0xFFFFFF, 
     metalness: 0.1,
     roughness: 0.9
 });
@@ -184,6 +184,72 @@ const floor = new THREE.Mesh(floorGeometry, floorMaterial);
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
 scene.add(floor);
+
+// Create cloud puffs around the floor edge
+const cloudPuffCount = 24;
+const cloudGroup = new THREE.Group();
+scene.add(cloudGroup);
+
+for (let i = 0; i < cloudPuffCount; i++) {
+    const angle = (i / cloudPuffCount) * Math.PI * 2;
+    const radius = 4.8;
+    const x = Math.cos(angle) * radius;
+    const z = Math.sin(angle) * radius;
+    
+    const puffSize = 0.8 + Math.random() * 0.4;
+    const cloudPuff = new THREE.Mesh(
+        new THREE.SphereGeometry(puffSize, 16, 16),
+        new THREE.MeshStandardMaterial({
+            color: 0xFFFFFF,
+            roughness: 0.9
+        })
+    );
+    
+    cloudPuff.position.set(x, -0.2, z);
+    cloudGroup.add(cloudPuff);
+    
+    // Add smaller puffs for fluffiness
+    const smallPuffCount = 3 + Math.floor(Math.random() * 3);
+    for (let j = 0; j < smallPuffCount; j++) {
+        const smallPuffSize = puffSize * (0.4 + Math.random() * 0.3);
+        const smallPuff = new THREE.Mesh(
+            new THREE.SphereGeometry(smallPuffSize, 12, 12),
+            new THREE.MeshStandardMaterial({
+                color: 0xFFFFFF,
+                roughness: 0.9
+            })
+        );
+        
+        const puffAngle = Math.random() * Math.PI * 2;
+        const puffRadius = puffSize * 0.6;
+        const puffX = Math.cos(puffAngle) * puffRadius;
+        const puffZ = Math.sin(puffAngle) * puffRadius;
+        const puffY = Math.random() * puffSize * 0.4;
+        
+        smallPuff.position.set(puffX, puffY, puffZ);
+        cloudPuff.add(smallPuff);
+    }
+}
+
+// Add some cloud puffs in the middle area
+for (let i = 0; i < 15; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = Math.random() * 3.5;
+    const x = Math.cos(angle) * radius;
+    const z = Math.sin(angle) * radius;
+    
+    const puffSize = 0.6 + Math.random() * 0.5;
+    const cloudPuff = new THREE.Mesh(
+        new THREE.SphereGeometry(puffSize, 16, 16),
+        new THREE.MeshStandardMaterial({
+            color: 0xFFFFFF,
+            roughness: 0.9
+        })
+    );
+    
+    cloudPuff.position.set(x, -0.5, z);
+    cloudGroup.add(cloudPuff);
+}
 
 // Create a ferret stash pile
 const stashPileGroup = new THREE.Group();
