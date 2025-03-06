@@ -173,14 +173,249 @@ ferretBody.add(rightEye);
 // Add a simple floor
 const floorGeometry = new THREE.CircleGeometry(5, 32);
 const floorMaterial = new THREE.MeshStandardMaterial({ 
-    color: 0x333333,
-    metalness: 0.2,
-    roughness: 0.8
+    color: 0x8B4513, 
+    metalness: 0.1,
+    roughness: 0.9
 });
 const floor = new THREE.Mesh(floorGeometry, floorMaterial);
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
 scene.add(floor);
+
+// Create a ferret stash pile
+const stashPileGroup = new THREE.Group();
+scene.add(stashPileGroup);
+
+// Function to create a random stash item
+function createStashItem(type, scale, position, rotation, color) {
+    let geometry, material, mesh;
+    
+    switch(type) {
+        case 'sock':
+            geometry = new THREE.CapsuleGeometry(0.1 * scale, 0.5 * scale, 4, 8);
+            material = new THREE.MeshStandardMaterial({ color: color || 0xf0f0f0 });
+            mesh = new THREE.Mesh(geometry, material);
+            // Add sock details
+            const sockRim = new THREE.TorusGeometry(0.1 * scale, 0.02 * scale, 8, 16);
+            const sockRimMesh = new THREE.Mesh(sockRim, material);
+            sockRimMesh.position.y = 0.25 * scale;
+            sockRimMesh.rotation.x = Math.PI / 2;
+            mesh.add(sockRimMesh);
+            break;
+        case 'box':
+            geometry = new THREE.BoxGeometry(0.3 * scale, 0.2 * scale, 0.3 * scale);
+            material = new THREE.MeshStandardMaterial({ color: color || 0xA0522D });
+            mesh = new THREE.Mesh(geometry, material);
+            break;
+        case 'ball':
+            geometry = new THREE.SphereGeometry(0.15 * scale, 16, 16);
+            material = new THREE.MeshStandardMaterial({ 
+                color: color || 0xff0000,
+                roughness: 0.7
+            });
+            mesh = new THREE.Mesh(geometry, material);
+            break;
+        case 'bottle':
+            geometry = new THREE.CylinderGeometry(0.07 * scale, 0.07 * scale, 0.25 * scale, 16);
+            material = new THREE.MeshStandardMaterial({ 
+                color: color || 0x1E90FF,
+                transparent: true,
+                opacity: 0.7,
+                roughness: 0.1
+            });
+            mesh = new THREE.Mesh(geometry, material);
+            // Add bottle cap
+            const capGeometry = new THREE.CylinderGeometry(0.08 * scale, 0.08 * scale, 0.04 * scale, 16);
+            const capMaterial = new THREE.MeshStandardMaterial({ color: 0xFFFFFF });
+            const cap = new THREE.Mesh(capGeometry, capMaterial);
+            cap.position.y = 0.14 * scale;
+            mesh.add(cap);
+            break;
+        case 'coin':
+            geometry = new THREE.CylinderGeometry(0.1 * scale, 0.1 * scale, 0.02 * scale, 24);
+            material = new THREE.MeshStandardMaterial({ 
+                color: color || 0xFFD700,
+                metalness: 0.8,
+                roughness: 0.2
+            });
+            mesh = new THREE.Mesh(geometry, material);
+            break;
+        case 'key':
+            // Create key body
+            const keyGroup = new THREE.Group();
+            
+            const keyBar = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.02 * scale, 0.02 * scale, 0.3 * scale, 8),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0xC0C0C0,
+                    metalness: 0.8,
+                    roughness: 0.2
+                })
+            );
+            keyBar.rotation.z = Math.PI / 2;
+            keyGroup.add(keyBar);
+            
+            // Create key head
+            const keyHead = new THREE.Mesh(
+                new THREE.TorusGeometry(0.07 * scale, 0.02 * scale, 8, 16),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0xC0C0C0,
+                    metalness: 0.8,
+                    roughness: 0.2
+                })
+            );
+            keyHead.position.x = -0.15 * scale;
+            keyGroup.add(keyHead);
+            
+            // Create key teeth
+            const keyTeeth1 = new THREE.Mesh(
+                new THREE.BoxGeometry(0.02 * scale, 0.04 * scale, 0.02 * scale),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0xC0C0C0,
+                    metalness: 0.8,
+                    roughness: 0.2
+                })
+            );
+            keyTeeth1.position.set(0.06 * scale, -0.03 * scale, 0);
+            keyGroup.add(keyTeeth1);
+            
+            const keyTeeth2 = new THREE.Mesh(
+                new THREE.BoxGeometry(0.02 * scale, 0.06 * scale, 0.02 * scale),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0xC0C0C0,
+                    metalness: 0.8,
+                    roughness: 0.2
+                })
+            );
+            keyTeeth2.position.set(0.1 * scale, -0.02 * scale, 0);
+            keyGroup.add(keyTeeth2);
+            
+            mesh = keyGroup;
+            break;
+        case 'toy':
+            // Create a small stuffed toy
+            const toyGroup = new THREE.Group();
+            
+            // Toy body
+            const toyBody = new THREE.Mesh(
+                new THREE.SphereGeometry(0.15 * scale, 16, 16),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0x9370DB
+                })
+            );
+            toyGroup.add(toyBody);
+            
+            // Toy ears
+            const toyEar1 = new THREE.Mesh(
+                new THREE.SphereGeometry(0.06 * scale, 8, 8),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0x9370DB
+                })
+            );
+            toyEar1.position.set(0.1 * scale, 0.1 * scale, 0);
+            toyGroup.add(toyEar1);
+            
+            const toyEar2 = new THREE.Mesh(
+                new THREE.SphereGeometry(0.06 * scale, 8, 8),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0x9370DB
+                })
+            );
+            toyEar2.position.set(-0.1 * scale, 0.1 * scale, 0);
+            toyGroup.add(toyEar2);
+            
+            // Toy eyes
+            const toyEye1 = new THREE.Mesh(
+                new THREE.SphereGeometry(0.03 * scale, 8, 8),
+                new THREE.MeshBasicMaterial({ 
+                    color: 0x000000
+                })
+            );
+            toyEye1.position.set(0.07 * scale, 0.05 * scale, 0.12 * scale);
+            toyGroup.add(toyEye1);
+            
+            const toyEye2 = new THREE.Mesh(
+                new THREE.SphereGeometry(0.03 * scale, 8, 8),
+                new THREE.MeshBasicMaterial({ 
+                    color: 0x000000
+                })
+            );
+            toyEye2.position.set(-0.07 * scale, 0.05 * scale, 0.12 * scale);
+            toyGroup.add(toyEye2);
+            
+            mesh = toyGroup;
+            break;
+        default:
+            geometry = new THREE.SphereGeometry(0.1 * scale, 16, 16);
+            material = new THREE.MeshStandardMaterial({ 
+                color: color || 0xAAAAAA
+            });
+            mesh = new THREE.Mesh(geometry, material);
+    }
+    
+    mesh.position.set(position.x, position.y, position.z);
+    mesh.rotation.set(rotation.x, rotation.y, rotation.z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    
+    return mesh;
+}
+
+// Populate the stash pile with random items
+const stashItems = [
+    'sock', 'box', 'ball', 'bottle', 'coin', 'key', 'toy'
+];
+
+// Create a base pile of small objects
+for (let i = 0; i < 50; i++) {
+    const itemType = stashItems[Math.floor(Math.random() * stashItems.length)];
+    const scale = 0.5 + Math.random() * 0.7;
+    
+    // Random position within a circle
+    const radius = 2.5 * Math.sqrt(Math.random());
+    const angle = Math.random() * Math.PI * 2;
+    const x = radius * Math.cos(angle);
+    const z = radius * Math.sin(angle);
+    const y = 0.05 + Math.random() * 0.1;
+    
+    // Random rotation
+    const rotX = Math.random() * Math.PI;
+    const rotY = Math.random() * Math.PI;
+    const rotZ = Math.random() * Math.PI;
+    
+    // Random color
+    const colors = [0xE6E6FA, 0xFFB6C1, 0xADD8E6, 0x90EE90, 0xFFDAB9, 0xDDA0DD];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    
+    const item = createStashItem(
+        itemType, 
+        scale, 
+        { x, y, z }, 
+        { x: rotX, y: rotY, z: rotZ },
+        color
+    );
+    stashPileGroup.add(item);
+}
+
+// Add some larger, more noticeable items
+const featureItems = [
+    { type: 'sock', scale: 1.5, pos: { x: -1.2, y: 0.2, z: 0.8 }, rot: { x: -0.5, y: 0.3, z: -0.7 }, color: 0xFF69B4 },
+    { type: 'bottle', scale: 2, pos: { x: 1.5, y: 0.1, z: -1.3 }, rot: { x: 0.3, y: 0, z: 0.2 }, color: 0x7CFC00 },
+    { type: 'box', scale: 1.8, pos: { x: -1.7, y: 0.1, z: -0.9 }, rot: { x: 0.1, y: 0.5, z: 0.1 }, color: 0xFFD700 },
+    { type: 'toy', scale: 1.7, pos: { x: 1.3, y: 0.15, z: 1.2 }, rot: { x: 0.2, y: 0.8, z: 0.2 }, color: 0x6495ED },
+    { type: 'key', scale: 2.2, pos: { x: 0.7, y: 0.15, z: -1.8 }, rot: { x: 0, y: 0, z: 0.5 }, color: 0xC0C0C0 }
+];
+
+featureItems.forEach(item => {
+    const stashItem = createStashItem(
+        item.type,
+        item.scale,
+        item.pos,
+        item.rot,
+        item.color
+    );
+    stashPileGroup.add(stashItem);
+});
 
 // Ferret-themed responses
 const ferretResponses = [
