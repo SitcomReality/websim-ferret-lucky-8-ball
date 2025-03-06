@@ -60,13 +60,6 @@ circle.position.set(0, 0, 0.5);
 circle.rotation.x = -Math.PI / 2;
 magicBall.add(circle);
 
-// Create number 8 inside the circle
-const textGeometry = new THREE.TextGeometry('8', {
-    font: new THREE.Font(), // This is a placeholder - we'll replace it
-    size: 0.15,
-    height: 0.02,
-});
-
 // Since we don't want to load a font, let's create a simple 8 with shapes
 const eightMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const upperCircle = new THREE.Mesh(new THREE.CircleGeometry(0.06, 16), eightMaterial);
@@ -314,4 +307,3 @@ setTimeout(() => {
 
 // Start animation
 animate();
-
