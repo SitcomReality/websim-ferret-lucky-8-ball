@@ -9,7 +9,7 @@ scene.background = new THREE.Color(0x2c3e50);
 
 // Camera setup
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-camera.position.set(0, 1.5, 4);
+camera.position.set(0, 2, 5);
 
 // Renderer setup
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -25,6 +25,7 @@ controls.dampingFactor = 0.05;
 controls.minDistance = 3;
 controls.maxDistance = 10;
 controls.maxPolarAngle = Math.PI / 1.5;
+controls.target.set(0, 1, 2);
 
 // Lights
 const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
@@ -39,6 +40,7 @@ scene.add(directionalLight);
 
 // Create ferret model placeholder
 const ferretGroup = new THREE.Group();
+ferretGroup.position.set(0, 0, 2);
 scene.add(ferretGroup);
 
 // Create magic 8 ball
