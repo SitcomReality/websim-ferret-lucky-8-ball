@@ -823,6 +823,9 @@ function createStashItem(type, scale, position, rotation, color) {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     
+    // Add a collision sphere for physics representation (not visible)
+    mesh.userData.collisionRadius = 0.15 * scale;
+    
     return mesh;
 }
 
@@ -832,78 +835,47 @@ const stashItems = [
     'watch', 'wallet', 'shoe', 'jewelry', 'scarf', 'hat', 'glasses', 'food'
 ];
 
-// Create a grid-based placement system to avoid intersections
-const gridSize = 0.25; // Size of each grid cell
-const gridRadius = Math.ceil(5 / gridSize); // Make sure we cover the full floor
-const occupiedPositions = new Set(); // Track used positions
-
-// Helper function to check if a position is available
-function isPositionAvailable(x, z, itemSize) {
-    const cellRadius = Math.ceil(itemSize / gridSize);
-    for (let i = -cellRadius; i <= cellRadius; i++) {
-        for (let j = -cellRadius; j <= cellRadius; j++) {
-            const checkX = Math.round(x / gridSize) + i;
-            const checkZ = Math.round(z / gridSize) + j;
-            const key = `${checkX},${checkZ}`;
-            if (occupiedPositions.has(key)) {
-                return false;
-            }
-        }
-    }
-    return true;
-}
-
-// Helper function to mark a position as occupied
-function occupyPosition(x, z, itemSize) {
-    const cellRadius = Math.ceil(itemSize / gridSize);
-    for (let i = -cellRadius; i <= cellRadius; i++) {
-        for (let j = -cellRadius; j <= cellRadius; j++) {
-            const checkX = Math.round(x / gridSize) + i;
-            const checkZ = Math.round(z / gridSize) + j;
-            const key = `${checkX},${checkZ}`;
-            occupiedPositions.add(key);
-        }
-    }
-}
-
-// Helper function to find an available position
-function findAvailablePosition(itemSize) {
-    let attempts = 0;
-    const maxAttempts = 100;
-    
-    while (attempts < maxAttempts) {
-        // Random position within a circle
-        const radius = 2.5 * Math.sqrt(Math.random());
-        const angle = Math.random() * Math.PI * 2;
-        const x = radius * Math.cos(angle);
-        const z = radius * Math.sin(angle);
-        
-        if (isPositionAvailable(x, z, itemSize)) {
-            occupyPosition(x, z, itemSize);
-            return { x, z };
-        }
-        
-        attempts++;
-    }
-    
-    // If we can't find a position after max attempts, place it further out
-    const radius = 2.5 + Math.random() * 1.5;
-    const angle = Math.random() * Math.PI * 2;
-    const x = radius * Math.cos(angle);
-    const z = radius * Math.sin(angle);
-    occupyPosition(x, z, itemSize);
-    return { x, z };
-}
-
 // Create a base pile of small objects
+// Store previously placed items to check for collisions
+const placedItems = [];
+
 for (let i = 0; i < 50; i++) {
     const itemType = stashItems[Math.floor(Math.random() * stashItems.length)];
     const scale = 0.5 + Math.random() * 0.7;
-    const itemSize = scale * 0.3; // Approximate item size for collision detection
     
-    // Find available position
-    const position = findAvailablePosition(itemSize);
-    const y = 0.05 + Math.random() * 0.1;
+    // Random position within a circle
+    const radius = 2.5 * Math.sqrt(Math.random());
+    const angle = Math.random() * Math.PI * 2;
+    let x = radius * Math.cos(angle);
+    let z = radius * Math.sin(angle);
+    let y = 0.05 + Math.random() * 0.1;
+    
+    // Simple collision detection and resolution
+    let collisionAttempts = 0;
+    const maxAttempts = 10;
+    let hasCollision = true;
+    
+    while (hasCollision && collisionAttempts < maxAttempts) {
+        hasCollision = false;
+        
+        for (const placedItem of placedItems) {
+            const dx = x - placedItem.position.x;
+            const dz = z - placedItem.position.z;
+            const distance = Math.sqrt(dx * dx + dz * dz);
+            const minDistance = (placedItem.userData.collisionRadius || 0.1) + 0.15 * scale;
+            
+            if (distance < minDistance) {
+                // Collision detected, adjust position slightly
+                hasCollision = true;
+                x += (Math.random() - 0.5) * 0.2;
+                z += (Math.random() - 0.5) * 0.2;
+                y += Math.random() * 0.05;
+                break;
+            }
+        }
+        
+        collisionAttempts++;
+    }
     
     // Random rotation
     const rotX = Math.random() * Math.PI;
@@ -917,14 +889,15 @@ for (let i = 0; i < 50; i++) {
     const item = createStashItem(
         itemType, 
         scale, 
-        { x: position.x, y, z: position.z }, 
+        { x, y, z }, 
         { x: rotX, y: rotY, z: rotZ },
         color
     );
     stashPileGroup.add(item);
+    placedItems.push(item);
 }
 
-// Add some larger, more noticeable items at specific positions
+// Add some larger, more noticeable items
 const featureItems = [
     { type: 'sock', scale: 1.5, pos: { x: -1.2, y: 0.2, z: 0.8 }, rot: { x: -0.5, y: 0.3, z: -0.7 }, color: 0xFF69B4 },
     { type: 'bottle', scale: 2, pos: { x: 1.5, y: 0.1, z: -1.3 }, rot: { x: 0.3, y: 0, z: 0.2 }, color: 0x7CFC00 },
@@ -941,46 +914,53 @@ const featureItems = [
     { type: 'food', scale: 1.8, pos: { x: 0.5, y: 0.12, z: -2.0 }, rot: { x: 0, y: 0, z: 0 }, color: 0xFF69B4 }
 ];
 
-// Check feature items for intersections and mark their positions as occupied
-featureItems.forEach(item => {
-    const itemSize = item.scale * 0.5; // Larger collision size for feature items
-    occupyPosition(item.pos.x, item.pos.z, itemSize);
+// Apply the same collision detection for feature items
+for (const itemConfig of featureItems) {
+    let x = itemConfig.pos.x;
+    let z = itemConfig.pos.z;
+    let y = itemConfig.pos.y;
+    
+    // Check for collisions with already placed items
+    let collisionAttempts = 0;
+    const maxAttempts = 10;
+    let hasCollision = true;
+    
+    while (hasCollision && collisionAttempts < maxAttempts) {
+        hasCollision = false;
+        
+        for (const placedItem of placedItems) {
+            const dx = x - placedItem.position.x;
+            const dz = z - placedItem.position.z;
+            const distance = Math.sqrt(dx * dx + dz * dz);
+            const minDistance = (placedItem.userData.collisionRadius || 0.1) + 0.15 * itemConfig.scale;
+            
+            if (distance < minDistance) {
+                // Collision detected, adjust position slightly
+                hasCollision = true;
+                x += (Math.random() - 0.5) * 0.3;
+                z += (Math.random() - 0.5) * 0.3;
+                y += Math.random() * 0.05;
+                break;
+            }
+        }
+        
+        collisionAttempts++;
+    }
+    
+    // Update position
+    itemConfig.pos.x = x;
+    itemConfig.pos.z = z;
+    itemConfig.pos.y = y;
     
     const stashItem = createStashItem(
-        item.type,
-        item.scale,
-        item.pos,
-        item.rot,
-        item.color
+        itemConfig.type,
+        itemConfig.scale,
+        itemConfig.pos,
+        itemConfig.rot,
+        itemConfig.color
     );
     stashPileGroup.add(stashItem);
-});
-
-// Stack a few items on top of each other for more 3D depth
-for (let i = 0; i < 15; i++) {
-    const itemType = stashItems[Math.floor(Math.random() * stashItems.length)];
-    const scale = 0.4 + Math.random() * 0.5;
-    const itemSize = scale * 0.3;
-    
-    // Find base item to stack on
-    const position = findAvailablePosition(itemSize);
-    const y = 0.2 + Math.random() * 0.2; // Higher position
-    
-    const rotX = Math.random() * Math.PI;
-    const rotY = Math.random() * Math.PI;
-    const rotZ = Math.random() * Math.PI;
-    
-    const colors = [0xE6E6FA, 0xFFB6C1, 0xADD8E6, 0x90EE90, 0xFFDAB9, 0xDDA0DD];
-    const color = colors[Math.floor(Math.random() * colors.length)];
-    
-    const item = createStashItem(
-        itemType, 
-        scale, 
-        { x: position.x, y, z: position.z }, 
-        { x: rotX, y: rotY, z: rotZ },
-        color
-    );
-    stashPileGroup.add(item);
+    placedItems.push(stashItem);
 }
 
 // Ferret-themed responses
