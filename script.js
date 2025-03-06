@@ -345,6 +345,471 @@ function createStashItem(type, scale, position, rotation, color) {
             
             mesh = toyGroup;
             break;
+        case 'watch':
+            // Create watch
+            const watchGroup = new THREE.Group();
+            
+            // Watch face
+            const watchFace = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.12 * scale, 0.12 * scale, 0.04 * scale, 24),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0xC0C0C0,
+                    metalness: 0.8,
+                    roughness: 0.2
+                })
+            );
+            watchGroup.add(watchFace);
+            
+            // Watch face detail
+            const watchFaceDetail = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.11 * scale, 0.11 * scale, 0.05 * scale, 24),
+                new THREE.MeshStandardMaterial({ 
+                    color: 0xFFFFFF,
+                })
+            );
+            watchFaceDetail.position.y = 0.001 * scale;
+            watchGroup.add(watchFaceDetail);
+            
+            // Watch band
+            const watchBand1 = new THREE.Mesh(
+                new THREE.BoxGeometry(0.05 * scale, 0.02 * scale, 0.3 * scale),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0x8B4513,
+                })
+            );
+            watchBand1.position.z = 0.2 * scale;
+            watchGroup.add(watchBand1);
+            
+            const watchBand2 = new THREE.Mesh(
+                new THREE.BoxGeometry(0.05 * scale, 0.02 * scale, 0.3 * scale),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0x8B4513,
+                })
+            );
+            watchBand2.position.z = -0.2 * scale;
+            watchGroup.add(watchBand2);
+            
+            mesh = watchGroup;
+            break;
+        case 'wallet':
+            geometry = new THREE.BoxGeometry(0.2 * scale, 0.03 * scale, 0.15 * scale);
+            material = new THREE.MeshStandardMaterial({ 
+                color: color || 0x000000,
+                roughness: 0.9
+            });
+            mesh = new THREE.Mesh(geometry, material);
+            break;
+        case 'shoe':
+            const shoeGroup = new THREE.Group();
+            
+            // Shoe base
+            const shoeBase = new THREE.Mesh(
+                new THREE.BoxGeometry(0.15 * scale, 0.05 * scale, 0.4 * scale),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0x8B4513,
+                    roughness: 0.9
+                })
+            );
+            shoeGroup.add(shoeBase);
+            
+            // Shoe front part (curved)
+            const shoeFront = new THREE.Mesh(
+                new THREE.SphereGeometry(0.08 * scale, 16, 16, 0, Math.PI),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0x8B4513,
+                    roughness: 0.9
+                })
+            );
+            shoeFront.rotation.x = Math.PI/2;
+            shoeFront.position.set(0, 0, 0.2 * scale);
+            shoeGroup.add(shoeFront);
+            
+            // Shoe ankle part
+            const shoeAnkle = new THREE.Mesh(
+                new THREE.BoxGeometry(0.15 * scale, 0.15 * scale, 0.1 * scale),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0x8B4513,
+                    roughness: 0.9
+                })
+            );
+            shoeAnkle.position.set(0, 0.05 * scale, -0.15 * scale);
+            shoeGroup.add(shoeAnkle);
+            
+            mesh = shoeGroup;
+            break;
+        case 'jewelry':
+            // Choose between necklace, ring, or bracelet
+            const jewelryType = Math.floor(Math.random() * 3);
+            
+            if (jewelryType === 0) { // Ring
+                geometry = new THREE.TorusGeometry(0.08 * scale, 0.02 * scale, 8, 24);
+                material = new THREE.MeshStandardMaterial({ 
+                    color: color || 0xFFD700,
+                    metalness: 0.9,
+                    roughness: 0.1
+                });
+                mesh = new THREE.Mesh(geometry, material);
+            } else if (jewelryType === 1) { // Bracelet
+                geometry = new THREE.TorusGeometry(0.15 * scale, 0.03 * scale, 8, 24);
+                material = new THREE.MeshStandardMaterial({ 
+                    color: color || 0xC0C0C0,
+                    metalness: 0.9,
+                    roughness: 0.1
+                });
+                mesh = new THREE.Mesh(geometry, material);
+            } else { // Necklace
+                const necklaceGroup = new THREE.Group();
+                
+                // Necklace chain
+                const necklaceChain = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.25 * scale, 0.01 * scale, 8, 36),
+                    new THREE.MeshStandardMaterial({ 
+                        color: color || 0xC0C0C0,
+                        metalness: 0.9,
+                        roughness: 0.1
+                    })
+                );
+                necklaceGroup.add(necklaceChain);
+                
+                // Necklace pendant
+                const necklacePendant = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.06 * scale, 0.12 * scale, 8),
+                    new THREE.MeshStandardMaterial({ 
+                        color: 0xFF0000,
+                        metalness: 0.9,
+                        roughness: 0.1
+                    })
+                );
+                necklacePendant.position.y = -0.3 * scale;
+                necklaceGroup.add(necklacePendant);
+                
+                mesh = necklaceGroup;
+            }
+            break;
+        case 'scarf':
+            const scarfGroup = new THREE.Group();
+            
+            // Main scarf part - curved strip
+            const scarfCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(-0.3 * scale, 0, 0),
+                new THREE.Vector3(-0.2 * scale, 0.05 * scale, 0.1 * scale),
+                new THREE.Vector3(0, 0.1 * scale, 0),
+                new THREE.Vector3(0.2 * scale, 0.05 * scale, -0.1 * scale),
+                new THREE.Vector3(0.3 * scale, 0, 0)
+            ]);
+            
+            const scarfGeometry = new THREE.TubeGeometry(scarfCurve, 20, 0.05 * scale, 8, false);
+            const scarfMaterial = new THREE.MeshStandardMaterial({ 
+                color: color || 0xFF0000,
+                roughness: 0.9
+            });
+            const scarfMesh = new THREE.Mesh(scarfGeometry, scarfMaterial);
+            scarfGroup.add(scarfMesh);
+            
+            // Scarf ends/tassels
+            const tassel1 = new THREE.Mesh(
+                new THREE.ConeGeometry(0.05 * scale, 0.1 * scale, 8),
+                scarfMaterial
+            );
+            tassel1.position.set(-0.35 * scale, 0, 0);
+            tassel1.rotation.z = -Math.PI/2;
+            scarfGroup.add(tassel1);
+            
+            const tassel2 = new THREE.Mesh(
+                new THREE.ConeGeometry(0.05 * scale, 0.1 * scale, 8),
+                scarfMaterial
+            );
+            tassel2.position.set(0.35 * scale, 0, 0);
+            tassel2.rotation.z = Math.PI/2;
+            scarfGroup.add(tassel2);
+            
+            mesh = scarfGroup;
+            break;
+        case 'hat':
+            const hatType = Math.floor(Math.random() * 2);
+            
+            if (hatType === 0) { // Baseball cap
+                const hatGroup = new THREE.Group();
+                
+                // Cap dome
+                const capDome = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.2 * scale, 16, 16, 0, Math.PI * 2, 0, Math.PI/2),
+                    new THREE.MeshStandardMaterial({ 
+                        color: color || 0x3366CC,
+                        roughness: 0.9
+                    })
+                );
+                capDome.rotation.x = Math.PI/2;
+                hatGroup.add(capDome);
+                
+                // Cap brim
+                const capBrim = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.4 * scale, 0.02 * scale, 0.2 * scale),
+                    new THREE.MeshStandardMaterial({ 
+                        color: color || 0x3366CC,
+                        roughness: 0.9
+                    })
+                );
+                capBrim.position.set(0, -0.1 * scale, 0.15 * scale);
+                hatGroup.add(capBrim);
+                
+                mesh = hatGroup;
+            } else { // Beanie
+                const beanieGroup = new THREE.Group();
+                
+                // Beanie body
+                const beanieBody = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.2 * scale, 16, 16, 0, Math.PI * 2, 0, Math.PI/2),
+                    new THREE.MeshStandardMaterial({ 
+                        color: color || 0x66CC66,
+                        roughness: 0.9
+                    })
+                );
+                beanieBody.rotation.x = Math.PI/2;
+                beanieGroup.add(beanieBody);
+                
+                // Beanie rim
+                const beanieRim = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.2 * scale, 0.03 * scale, 8, 24),
+                    new THREE.MeshStandardMaterial({ 
+                        color: color || 0x66CC66,
+                        roughness: 0.9
+                    })
+                );
+                beanieRim.rotation.x = Math.PI/2;
+                beanieRim.position.y = -0.03 * scale;
+                beanieGroup.add(beanieRim);
+                
+                // Beanie pom pom
+                const beaniePom = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.05 * scale, 8, 8),
+                    new THREE.MeshStandardMaterial({ 
+                        color: 0xFFFFFF,
+                        roughness: 0.9
+                    })
+                );
+                beaniePom.position.y = 0.2 * scale;
+                beanieGroup.add(beaniePom);
+                
+                mesh = beanieGroup;
+            }
+            break;
+        case 'glasses':
+            const glassesGroup = new THREE.Group();
+            
+            // Left lens
+            const leftLens = new THREE.Mesh(
+                new THREE.RingGeometry(0.06 * scale, 0.09 * scale, 16),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0x000000,
+                    roughness: 0.7
+                })
+            );
+            leftLens.position.x = -0.1 * scale;
+            glassesGroup.add(leftLens);
+            
+            // Right lens
+            const rightLens = new THREE.Mesh(
+                new THREE.RingGeometry(0.06 * scale, 0.09 * scale, 16),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0x000000,
+                    roughness: 0.7
+                })
+            );
+            rightLens.position.x = 0.1 * scale;
+            glassesGroup.add(rightLens);
+            
+            // Bridge
+            const bridge = new THREE.Mesh(
+                new THREE.BoxGeometry(0.05 * scale, 0.01 * scale, 0.01 * scale),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0x000000,
+                    roughness: 0.7
+                })
+            );
+            glassesGroup.add(bridge);
+            
+            // Arms
+            const leftArm = new THREE.Mesh(
+                new THREE.BoxGeometry(0.15 * scale, 0.01 * scale, 0.01 * scale),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0x000000,
+                    roughness: 0.7
+                })
+            );
+            leftArm.position.x = -0.2 * scale;
+            leftArm.rotation.y = Math.PI/4;
+            glassesGroup.add(leftArm);
+            
+            const rightArm = new THREE.Mesh(
+                new THREE.BoxGeometry(0.15 * scale, 0.01 * scale, 0.01 * scale),
+                new THREE.MeshStandardMaterial({ 
+                    color: color || 0x000000,
+                    roughness: 0.7
+                })
+            );
+            rightArm.position.x = 0.2 * scale;
+            rightArm.rotation.y = -Math.PI/4;
+            glassesGroup.add(rightArm);
+            
+            mesh = glassesGroup;
+            break;
+        case 'food':
+            const foodType = Math.floor(Math.random() * 4);
+            
+            if (foodType === 0) { // Donut
+                const donutGroup = new THREE.Group();
+                
+                // Donut base
+                const donutBase = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.1 * scale, 0.05 * scale, 16, 32),
+                    new THREE.MeshStandardMaterial({ 
+                        color: 0xCD853F,
+                        roughness: 0.9
+                    })
+                );
+                donutGroup.add(donutBase);
+                
+                // Frosting
+                const donutFrosting = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.1 * scale, 0.06 * scale, 16, 32, 0, Math.PI),
+                    new THREE.MeshStandardMaterial({ 
+                        color: color || 0xFF69B4,
+                        roughness: 0.9
+                    })
+                );
+                donutFrosting.rotation.x = Math.PI;
+                donutGroup.add(donutFrosting);
+                
+                // Sprinkles
+                for (let i = 0; i < 8; i++) {
+                    const sprinkle = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.02 * scale, 0.01 * scale, 0.01 * scale),
+                        new THREE.MeshStandardMaterial({ 
+                            color: Math.random() * 0xFFFFFF,
+                            roughness: 0.9
+                        })
+                    );
+                    
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = 0.1 * scale;
+                    sprinkle.position.x = Math.cos(angle) * radius;
+                    sprinkle.position.z = Math.sin(angle) * radius;
+                    sprinkle.position.y = 0.06 * scale;
+                    sprinkle.rotation.set(
+                        Math.random() * Math.PI,
+                        Math.random() * Math.PI,
+                        Math.random() * Math.PI
+                    );
+                    
+                    donutGroup.add(sprinkle);
+                }
+                
+                mesh = donutGroup;
+            } else if (foodType === 1) { // Candy
+                geometry = new THREE.CapsuleGeometry(0.04 * scale, 0.1 * scale, 4, 8);
+                material = new THREE.MeshStandardMaterial({ 
+                    color: color || 0xFF0000,
+                    roughness: 0.5
+                });
+                mesh = new THREE.Mesh(geometry, material);
+                
+                // Candy wrapper ends
+                const wrapper1 = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.05 * scale, 0.05 * scale, 0.02 * scale, 8),
+                    new THREE.MeshStandardMaterial({ 
+                        color: 0xF5F5F5,
+                        metalness: 0.8,
+                        roughness: 0.2
+                    })
+                );
+                wrapper1.position.y = 0.06 * scale;
+                mesh.add(wrapper1);
+                
+                const wrapper2 = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.05 * scale, 0.05 * scale, 0.02 * scale, 8),
+                    new THREE.MeshStandardMaterial({ 
+                        color: 0xF5F5F5,
+                        metalness: 0.8,
+                        roughness: 0.2
+                    })
+                );
+                wrapper2.position.y = -0.06 * scale;
+                mesh.add(wrapper2);
+            } else if (foodType === 2) { // Cheese
+                const cheeseGroup = new THREE.Group();
+                
+                // Cheese wedge (custom geometry)
+                const cheeseShape = new THREE.Shape();
+                cheeseShape.moveTo(0, 0);
+                cheeseShape.lineTo(0.3 * scale, 0);
+                cheeseShape.lineTo(0, 0.15 * scale);
+                cheeseShape.lineTo(0, 0);
+                
+                const extrudeSettings = {
+                    steps: 1,
+                    depth: 0.1 * scale,
+                    bevelEnabled: false
+                };
+                
+                const cheeseGeometry = new THREE.ExtrudeGeometry(cheeseShape, extrudeSettings);
+                const cheeseMaterial = new THREE.MeshStandardMaterial({ 
+                    color: 0xFFD700,
+                    roughness: 0.9
+                });
+                const cheeseWedge = new THREE.Mesh(cheeseGeometry, cheeseMaterial);
+                
+                // Cheese holes
+                for (let i = 0; i < 3; i++) {
+                    const holeGeometry = new THREE.CylinderGeometry(0.015 * scale, 0.015 * scale, 0.12 * scale, 8);
+                    const holeMaterial = new THREE.MeshStandardMaterial({ color: 0xFFD700 });
+                    const hole = new THREE.Mesh(holeGeometry, holeMaterial);
+                    
+                    hole.position.set(
+                        0.1 * scale + Math.random() * 0.1 * scale,
+                        0.05 * scale,
+                        0.05 * scale
+                    );
+                    hole.rotation.x = Math.PI/2;
+                    cheeseWedge.add(hole);
+                }
+                
+                mesh = cheeseWedge;
+            } else { // Cookie
+                const cookieGroup = new THREE.Group();
+                
+                // Cookie base
+                const cookieBase = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.15 * scale, 0.15 * scale, 0.03 * scale, 16),
+                    new THREE.MeshStandardMaterial({ 
+                        color: 0xCD853F,
+                        roughness: 0.9
+                    })
+                );
+                cookieGroup.add(cookieBase);
+                
+                // Chocolate chips
+                for (let i = 0; i < 6; i++) {
+                    const chip = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.02 * scale, 8, 8),
+                        new THREE.MeshStandardMaterial({ 
+                            color: 0x3D2817,
+                            roughness: 0.9
+                        })
+                    );
+                    
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = Math.random() * 0.1 * scale;
+                    chip.position.x = Math.cos(angle) * radius;
+                    chip.position.z = Math.sin(angle) * radius;
+                    chip.position.y = 0.015 * scale;
+                    
+                    cookieGroup.add(chip);
+                }
+                
+                mesh = cookieGroup;
+            }
+            break;
         default:
             geometry = new THREE.SphereGeometry(0.1 * scale, 16, 16);
             material = new THREE.MeshStandardMaterial({ 
@@ -363,7 +828,8 @@ function createStashItem(type, scale, position, rotation, color) {
 
 // Populate the stash pile with random items
 const stashItems = [
-    'sock', 'box', 'ball', 'bottle', 'coin', 'key', 'toy'
+    'sock', 'box', 'ball', 'bottle', 'coin', 'key', 'toy',
+    'watch', 'wallet', 'shoe', 'jewelry', 'scarf', 'hat', 'glasses', 'food'
 ];
 
 // Create a base pile of small objects
@@ -403,7 +869,15 @@ const featureItems = [
     { type: 'bottle', scale: 2, pos: { x: 1.5, y: 0.1, z: -1.3 }, rot: { x: 0.3, y: 0, z: 0.2 }, color: 0x7CFC00 },
     { type: 'box', scale: 1.8, pos: { x: -1.7, y: 0.1, z: -0.9 }, rot: { x: 0.1, y: 0.5, z: 0.1 }, color: 0xFFD700 },
     { type: 'toy', scale: 1.7, pos: { x: 1.3, y: 0.15, z: 1.2 }, rot: { x: 0.2, y: 0.8, z: 0.2 }, color: 0x6495ED },
-    { type: 'key', scale: 2.2, pos: { x: 0.7, y: 0.15, z: -1.8 }, rot: { x: 0, y: 0, z: 0.5 }, color: 0xC0C0C0 }
+    { type: 'key', scale: 2.2, pos: { x: 0.7, y: 0.15, z: -1.8 }, rot: { x: 0, y: 0, z: 0.5 }, color: 0xC0C0C0 },
+    { type: 'watch', scale: 2.3, pos: { x: -1.0, y: 0.15, z: 1.5 }, rot: { x: Math.PI/2, y: 0.3, z: 0.1 }, color: 0xFFD700 },
+    { type: 'wallet', scale: 2.5, pos: { x: 1.8, y: 0.12, z: 0.5 }, rot: { x: 0.2, y: 0.5, z: 0 }, color: 0x8B4513 },
+    { type: 'shoe', scale: 2.0, pos: { x: -1.5, y: 0.15, z: -1.6 }, rot: { x: 0, y: 0.8, z: 0.1 }, color: 0x000000 },
+    { type: 'jewelry', scale: 2.2, pos: { x: 0.2, y: 0.1, z: 1.9 }, rot: { x: Math.PI/2, y: 0, z: 0 }, color: 0xC0C0C0 },
+    { type: 'scarf', scale: 2.4, pos: { x: -0.8, y: 0.2, z: -1.4 }, rot: { x: 0.3, y: 0.2, z: 0 }, color: 0x9370DB },
+    { type: 'hat', scale: 1.9, pos: { x: 1.7, y: 0.2, z: -0.7 }, rot: { x: 0.4, y: 0.7, z: 0.2 }, color: 0x3366CC },
+    { type: 'glasses', scale: 1.6, pos: { x: -0.5, y: 0.15, z: 2.0 }, rot: { x: 0.2, y: 0.4, z: 0.1 }, color: 0xA52A2A },
+    { type: 'food', scale: 1.8, pos: { x: 0.5, y: 0.12, z: -2.0 }, rot: { x: 0, y: 0, z: 0 }, color: 0xFF69B4 }
 ];
 
 featureItems.forEach(item => {
