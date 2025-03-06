@@ -185,70 +185,105 @@ floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
 scene.add(floor);
 
-// Create cloud puffs around the floor edge
-const cloudPuffCount = 24;
-const cloudGroup = new THREE.Group();
-scene.add(cloudGroup);
-
-for (let i = 0; i < cloudPuffCount; i++) {
-    const angle = (i / cloudPuffCount) * Math.PI * 2;
-    const radius = 4.8;
-    const x = Math.cos(angle) * radius;
-    const z = Math.sin(angle) * radius;
+// Create cloud decoration on the floor
+function createCloudLayer(radius, segments) {
+    const cloudGroup = new THREE.Group();
+    const baseRadius = radius;
     
-    const puffSize = 0.8 + Math.random() * 0.4;
-    const cloudPuff = new THREE.Mesh(
-        new THREE.SphereGeometry(puffSize, 16, 16),
-        new THREE.MeshStandardMaterial({
-            color: 0xFFFFFF,
+    // Create main disc
+    const baseCloud = new THREE.Mesh(
+        new THREE.CircleGeometry(baseRadius, segments),
+        new THREE.MeshStandardMaterial({ 
+            color: 0xFFFFFF, 
             roughness: 0.9
         })
     );
+    baseCloud.rotation.x = -Math.PI / 2;
+    baseCloud.position.y = 0.01;
+    cloudGroup.add(baseCloud);
     
-    cloudPuff.position.set(x, -0.2, z);
-    cloudGroup.add(cloudPuff);
-    
-    // Add smaller puffs for fluffiness
-    const smallPuffCount = 3 + Math.floor(Math.random() * 3);
-    for (let j = 0; j < smallPuffCount; j++) {
-        const smallPuffSize = puffSize * (0.4 + Math.random() * 0.3);
-        const smallPuff = new THREE.Mesh(
-            new THREE.SphereGeometry(smallPuffSize, 12, 12),
-            new THREE.MeshStandardMaterial({
-                color: 0xFFFFFF,
+    // Add bumps around the edge
+    const bumpCount = segments;
+    for (let i = 0; i < bumpCount; i++) {
+        const angle = (i / bumpCount) * Math.PI * 2;
+        const bumpSize = baseRadius * 0.3 * (0.8 + Math.random() * 0.4);
+        
+        const bumpCloud = new THREE.Mesh(
+            new THREE.CircleGeometry(bumpSize, 8),
+            new THREE.MeshStandardMaterial({ 
+                color: 0xFFFFFF, 
                 roughness: 0.9
             })
         );
         
-        const puffAngle = Math.random() * Math.PI * 2;
-        const puffRadius = puffSize * 0.6;
-        const puffX = Math.cos(puffAngle) * puffRadius;
-        const puffZ = Math.sin(puffAngle) * puffRadius;
-        const puffY = Math.random() * puffSize * 0.4;
+        const x = Math.cos(angle) * baseRadius * 0.9;
+        const z = Math.sin(angle) * baseRadius * 0.9;
         
-        smallPuff.position.set(puffX, puffY, puffZ);
-        cloudPuff.add(smallPuff);
+        bumpCloud.position.set(x, 0.02, z);
+        bumpCloud.rotation.x = -Math.PI / 2;
+        cloudGroup.add(bumpCloud);
     }
+    
+    return cloudGroup;
 }
 
-// Add some cloud puffs in the middle area
-for (let i = 0; i < 15; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const radius = Math.random() * 3.5;
-    const x = Math.cos(angle) * radius;
-    const z = Math.sin(angle) * radius;
+// Add cloud floor decoration
+const cloudFloor = createCloudLayer(5, 16);
+scene.add(cloudFloor);
+
+// Create floating clouds around the scene
+function createFloatingCloud(size, position) {
+    const cloudGroup = new THREE.Group();
     
-    const puffSize = 0.6 + Math.random() * 0.5;
-    const cloudPuff = new THREE.Mesh(
-        new THREE.SphereGeometry(puffSize, 16, 16),
-        new THREE.MeshStandardMaterial({
-            color: 0xFFFFFF,
+    // Base puff
+    const basePuff = new THREE.Mesh(
+        new THREE.SphereGeometry(size, 16, 16),
+        new THREE.MeshStandardMaterial({ 
+            color: 0xFFFFFF, 
             roughness: 0.9
         })
     );
+    cloudGroup.add(basePuff);
     
-    cloudPuff.position.set(x, -0.5, z);
-    cloudGroup.add(cloudPuff);
+    // Add more puffs to create cloud shape
+    const puffCount = 5 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < puffCount; i++) {
+        const puffSize = size * (0.6 + Math.random() * 0.7);
+        const puff = new THREE.Mesh(
+            new THREE.SphereGeometry(puffSize, 12, 12),
+            new THREE.MeshStandardMaterial({ 
+                color: 0xFFFFFF, 
+                roughness: 0.9
+            })
+        );
+        
+        // Position puffs around the base
+        const angle = Math.random() * Math.PI * 2;
+        const radius = size * 0.8;
+        const x = Math.cos(angle) * radius * Math.random();
+        const z = Math.sin(angle) * radius * Math.random();
+        const y = (Math.random() - 0.5) * size * 0.5;
+        
+        puff.position.set(x, y, z);
+        cloudGroup.add(puff);
+    }
+    
+    cloudGroup.position.copy(position);
+    return cloudGroup;
+}
+
+// Add floating clouds around the scene
+for (let i = 0; i < 15; i++) {
+    const size = 0.5 + Math.random() * 1.5;
+    const distance = 5 + Math.random() * 8;
+    const angle = Math.random() * Math.PI * 2;
+    
+    const x = Math.cos(angle) * distance;
+    const z = Math.sin(angle) * distance;
+    const y = 1 + Math.random() * 5;
+    
+    const floatingCloud = createFloatingCloud(size, new THREE.Vector3(x, y, z));
+    scene.add(floatingCloud);
 }
 
 // Create a ferret stash pile
