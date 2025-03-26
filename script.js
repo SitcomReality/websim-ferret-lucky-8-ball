@@ -77,26 +77,26 @@ circle.add(lowerCircle);
 const ferretBody = new THREE.Group();
 ferretGroup.add(ferretBody);
 
-// Ferret body
+// Ferret body - laying on side
 const bodyGeometry = new THREE.CapsuleGeometry(0.25, 1.2, 4, 8);
 const bodyMaterial = new THREE.MeshStandardMaterial({ color: 0xA0522D });
 const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
-body.rotation.x = Math.PI / 2;
-body.position.y = 1;
+body.rotation.z = Math.PI / 2; // Rotate to lay on side
+body.position.y = 0.25;
 ferretBody.add(body);
 
 // Ferret head
 const headGeometry = new THREE.SphereGeometry(0.3, 16, 16);
 const headMaterial = new THREE.MeshStandardMaterial({ color: 0xA0522D });
 const head = new THREE.Mesh(headGeometry, headMaterial);
-head.position.set(0, 1.6, 0.3);
+head.position.set(0.7, 0.3, 0); // Position to side of body
 ferretBody.add(head);
 
 // Ferret nose
 const noseGeometry = new THREE.SphereGeometry(0.08, 16, 16);
 const noseMaterial = new THREE.MeshStandardMaterial({ color: 0x000000 });
 const nose = new THREE.Mesh(noseGeometry, noseMaterial);
-nose.position.set(0, 1.65, 0.6);
+nose.position.set(0.95, 0.35, 0); // Position on front of head
 ferretBody.add(nose);
 
 // Ferret ears
@@ -104,12 +104,12 @@ const earGeometry = new THREE.ConeGeometry(0.1, 0.2, 16);
 const earMaterial = new THREE.MeshStandardMaterial({ color: 0x8B4513 });
 
 const leftEar = new THREE.Mesh(earGeometry, earMaterial);
-leftEar.position.set(-0.2, 1.8, 0.2);
-leftEar.rotation.x = -Math.PI / 4;
+leftEar.position.set(0.7, 0.55, -0.15);
+leftEar.rotation.x = Math.PI / 4;
 ferretBody.add(leftEar);
 
 const rightEar = new THREE.Mesh(earGeometry, earMaterial);
-rightEar.position.set(0.2, 1.8, 0.2);
+rightEar.position.set(0.7, 0.55, 0.15);
 rightEar.rotation.x = -Math.PI / 4;
 ferretBody.add(rightEar);
 
@@ -117,8 +117,8 @@ ferretBody.add(rightEar);
 const tailGeometry = new THREE.CapsuleGeometry(0.15, 1, 4, 8);
 const tailMaterial = new THREE.MeshStandardMaterial({ color: 0xA0522D });
 const tail = new THREE.Mesh(tailGeometry, tailMaterial);
-tail.position.set(0, 0.6, -0.8);
-tail.rotation.x = Math.PI / 4;
+tail.position.set(-0.8, 0.3, 0);
+tail.rotation.z = Math.PI / 10;
 ferretBody.add(tail);
 
 // Ferret arms to hold the ball
@@ -126,41 +126,41 @@ const armGeometry = new THREE.CapsuleGeometry(0.07, 0.6, 4, 8);
 const armMaterial = new THREE.MeshStandardMaterial({ color: 0x8B4513 });
 
 const leftArm = new THREE.Mesh(armGeometry, armMaterial);
-leftArm.position.set(-0.3, 1, 0.4);
-leftArm.rotation.z = Math.PI / 4;
-leftArm.rotation.y = -Math.PI / 8;
+leftArm.position.set(0.3, 0.2, -0.25);
+leftArm.rotation.z = -Math.PI / 8;
+leftArm.rotation.y = Math.PI / 4;
 ferretBody.add(leftArm);
 
 const rightArm = new THREE.Mesh(armGeometry, armMaterial);
-rightArm.position.set(0.3, 1, 0.4);
-rightArm.rotation.z = -Math.PI / 4;
-rightArm.rotation.y = Math.PI / 8;
+rightArm.position.set(0.3, 0.2, 0.25);
+rightArm.rotation.z = -Math.PI / 8;
+rightArm.rotation.y = -Math.PI / 4;
 ferretBody.add(rightArm);
 
-// Ferret legs (reduced from 6 to 4 legs)
-const legGeometry = new THREE.CapsuleGeometry(0.07, 0.5, 4, 8);
+// Ferret legs (four legs)
+const legGeometry = new THREE.CapsuleGeometry(0.07, 0.4, 4, 8);
 const legMaterial = new THREE.MeshStandardMaterial({ color: 0x8B4513 });
 
 // Front legs
 const frontLeftLeg = new THREE.Mesh(legGeometry, legMaterial);
-frontLeftLeg.position.set(-0.2, 0.7, 0.3);
-frontLeftLeg.rotation.x = Math.PI / 2;
+frontLeftLeg.position.set(0.4, 0.15, -0.2);
+frontLeftLeg.rotation.z = -Math.PI / 8;
 ferretBody.add(frontLeftLeg);
 
 const frontRightLeg = new THREE.Mesh(legGeometry, legMaterial);
-frontRightLeg.position.set(0.2, 0.7, 0.3);
-frontRightLeg.rotation.x = Math.PI / 2;
+frontRightLeg.position.set(0.4, 0.15, 0.2);
+frontRightLeg.rotation.z = -Math.PI / 8;
 ferretBody.add(frontRightLeg);
 
-// Back legs (removing the extra middle legs)
+// Back legs
 const backLeftLeg = new THREE.Mesh(legGeometry, legMaterial);
-backLeftLeg.position.set(-0.2, 0.7, -0.4);
-backLeftLeg.rotation.x = Math.PI / 2;
+backLeftLeg.position.set(-0.4, 0.15, -0.2);
+backLeftLeg.rotation.z = Math.PI / 8;
 ferretBody.add(backLeftLeg);
 
 const backRightLeg = new THREE.Mesh(legGeometry, legMaterial);
-backRightLeg.position.set(0.2, 0.7, -0.4);
-backRightLeg.rotation.x = Math.PI / 2;
+backRightLeg.position.set(-0.4, 0.15, 0.2);
+backRightLeg.rotation.z = Math.PI / 8;
 ferretBody.add(backRightLeg);
 
 // Ferret eyes
@@ -168,11 +168,11 @@ const eyeGeometry = new THREE.SphereGeometry(0.05, 16, 16);
 const eyeMaterial = new THREE.MeshBasicMaterial({ color: 0x000000 });
 
 const leftEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
-leftEye.position.set(-0.1, 1.7, 0.5);
+leftEye.position.set(0.85, 0.4, -0.1);
 ferretBody.add(leftEye);
 
 const rightEye = new THREE.Mesh(eyeGeometry, eyeMaterial);
-rightEye.position.set(0.1, 1.7, 0.5);
+rightEye.position.set(0.85, 0.4, 0.1);
 ferretBody.add(rightEye);
 
 // Add a simple floor
@@ -1139,8 +1139,8 @@ function animate() {
     
     // Animate the ferret idle movement
     const time = Date.now() * 0.001;
-    ferretBody.position.y = Math.sin(time * 1.5) * 0.05;
-    tail.rotation.z = Math.sin(time * 2) * 0.2;
+    ferretBody.position.y = Math.sin(time * 1.5) * 0.05 + 0.05;
+    tail.rotation.y = Math.sin(time * 2) * 0.2;
     
     // Handle ball shaking animation
     if (isAnimating) {
