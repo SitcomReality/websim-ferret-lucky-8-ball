@@ -53,7 +53,7 @@ const ballMaterial = new THREE.MeshStandardMaterial({
 const magicBall = new THREE.Mesh(ballGeometry, ballMaterial);
 magicBall.position.set(0, 0.8, 0.7);
 magicBall.castShadow = true;
-ferretGroup.add(magicBall);
+scene.add(magicBall);
 
 // Create blue circle on the ball
 const circleGeometry = new THREE.CircleGeometry(0.2, 32);
@@ -1145,13 +1145,13 @@ function animate() {
         animationProgress += 0.02;
         
         if (animationProgress < 1) {
-            // Shake the ball and ferret arms
+            // Shake the ball independently
             const shakeIntensity = Math.sin(animationProgress * Math.PI * 8) * (1 - animationProgress);
             magicBall.position.x = shakeIntensity * 0.2;
             magicBall.rotation.x = shakeIntensity * 0.5;
             magicBall.rotation.z = shakeIntensity * 0.3;
             
-            // Move the ferret's arms with the ball
+            // Move the ferret's arms to suggest animation but they don't directly hold the ball
             leftArm.rotation.z = Math.PI / 4 + shakeIntensity * 0.3;
             rightArm.rotation.z = -Math.PI / 4 + shakeIntensity * 0.3;
         } else {
