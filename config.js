@@ -1,9 +1,16 @@
-export default {
-    ferretCount: 5,          // Number of ferrets in the scene
-    ferretSpeed: 0.03,       // How fast ferrets move
-    ferretRotationSpeed: 0.05, // How fast ferrets turn
-    ferretScale: 0.15,       // Base size of ferrets
-    interactionDistance: 0.5, // How close ferrets need to be to interact with items
-    minWanderTime: 3,        // Minimum time before changing targets (seconds)
-    maxWanderTime: 8         // Maximum time before changing targets (seconds)
+export const config = {
+    // Monster configuration
+    monsters: {
+        count: 5,
+        colors: [
+            0xFF69B4, // Pink
+            0x6A5ACD, // Purple
+            0x32CD32, // Lime green
+            0x00BFFF, // Sky blue
+            0xFFD700  // Gold
+        ],
+        speed: 0.03,
+        jumpHeight: 0.5,
+        jumpFrequency: 0.02
+    }
 };

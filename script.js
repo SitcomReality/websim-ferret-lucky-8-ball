@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.min.js';
-import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { config } from './config.js';
 
 // Scene setup
 const scene = new THREE.Scene();
@@ -126,6 +126,10 @@ function createCloudLayer(radius, segments) {
 // Add cloud floor decoration
 const cloudFloor = createCloudLayer(5, 16);
 scene.add(cloudFloor);
+
+// Create little monsters
+const monsters = [];
+createMonsters();
 
 // Create floating clouds around the scene
 function createFloatingCloud(size, position) {
@@ -969,185 +973,185 @@ const ferretResponses = [
     "Very doubtful, says the business"
 ];
 
-// Config for ferrets
-const CONFIG = {
-    ferretCount: 5,
-    ferretSpeed: 0.03,
-    ferretRotationSpeed: 0.05,
-    ferretScale: 0.15,
-    interactionDistance: 0.5,
-    minWanderTime: 3,
-    maxWanderTime: 8
-};
-
-// Ferrets
-const ferrets = [];
-const ferretTargets = [];
-const ferretAnimations = [];
-const loader = new FBXLoader();
-
-// Load ferret model
-function loadFerretModels() {
-    loader.load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@master/examples/models/fbx/Samba%20Dancing.fbx', (ferretModel) => {
-        const mixer = new THREE.AnimationMixer(ferretModel);
-        const animation = mixer.clipAction(ferretModel.animations[0]);
-        animation.play();
-        
-        ferretModel.scale.set(CONFIG.ferretScale, CONFIG.ferretScale, CONFIG.ferretScale);
-        
-        // Update materials to make it more ferret-like
-        ferretModel.traverse((child) => {
-            if (child.isMesh) {
-                child.castShadow = true;
-                child.receiveShadow = true;
-                
-                // Create a new ferret material
-                child.material = new THREE.MeshStandardMaterial({
-                    color: new THREE.Color(Math.random() > 0.5 ? 0x8B4513 : 0x654321),
-                    roughness: 0.9
-                });
-            }
-        });
-        
-        // Create multiple ferrets based on this model
-        for (let i = 0; i < CONFIG.ferretCount; i++) {
-            const ferretInstance = ferretModel.clone();
-            
-            // Randomize position
-            const angle = Math.random() * Math.PI * 2;
-            const radius = 2 + Math.random() * 2;
-            ferretInstance.position.x = Math.cos(angle) * radius;
-            ferretInstance.position.y = 0.2; // Just above the cloud
-            ferretInstance.position.z = Math.sin(angle) * radius;
-            
-            // Set random scale variation
-            const scaleVar = 0.8 + Math.random() * 0.4;
-            ferretInstance.scale.set(
-                CONFIG.ferretScale * scaleVar, 
-                CONFIG.ferretScale * scaleVar, 
-                CONFIG.ferretScale * scaleVar
-            );
-            
-            // Add to scene
-            scene.add(ferretInstance);
-            ferrets.push(ferretInstance);
-            
-            // Create a mixer for this instance
-            const instanceMixer = new THREE.AnimationMixer(ferretInstance);
-            const instanceAnimation = instanceMixer.clipAction(ferretModel.animations[0]);
-            instanceAnimation.play();
-            ferretAnimations.push(instanceMixer);
-            
-            // Create a random target
-            ferretTargets.push({
-                position: new THREE.Vector3(
-                    (Math.random() - 0.5) * 7,
-                    0.2,
-                    (Math.random() - 0.5) * 7
-                ),
-                timeToNewTarget: CONFIG.minWanderTime + Math.random() * (CONFIG.maxWanderTime - CONFIG.minWanderTime)
-            });
-        }
-        
-        document.getElementById('loading').style.opacity = '0';
-        setTimeout(() => {
-            document.getElementById('loading').style.display = 'none';
-        }, 1000);
+// Function to create monsters
+function createMonster(color, position) {
+    const monsterGroup = new THREE.Group();
+    
+    // Body
+    const bodyGeometry = new THREE.SphereGeometry(0.3, 16, 16);
+    const bodyMaterial = new THREE.MeshStandardMaterial({ 
+        color: color,
+        roughness: 0.7
     });
+    const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+    monsterGroup.add(body);
+    
+    // Eyes
+    const eyeGeo = new THREE.SphereGeometry(0.08, 12, 12);
+    const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
+    
+    const leftEye = new THREE.Mesh(eyeGeo, eyeWhiteMat);
+    leftEye.position.set(0.12, 0.1, 0.2);
+    monsterGroup.add(leftEye);
+    
+    const rightEye = new THREE.Mesh(eyeGeo, eyeWhiteMat);
+    rightEye.position.set(-0.12, 0.1, 0.2);
+    monsterGroup.add(rightEye);
+    
+    // Pupils
+    const pupilGeo = new THREE.SphereGeometry(0.04, 8, 8);
+    const pupilMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+    
+    const leftPupil = new THREE.Mesh(pupilGeo, pupilMat);
+    leftPupil.position.set(0.12, 0.1, 0.25);
+    monsterGroup.add(leftPupil);
+    
+    const rightPupil = new THREE.Mesh(pupilGeo, pupilMat);
+    rightPupil.position.set(-0.12, 0.1, 0.25);
+    monsterGroup.add(rightPupil);
+    
+    // Mouth
+    const mouthGeo = new THREE.TorusGeometry(0.12, 0.03, 12, 12, Math.PI);
+    const mouthMat = new THREE.MeshBasicMaterial({ color: 0xFF6666 });
+    const mouth = new THREE.Mesh(mouthGeo, mouthMat);
+    mouth.position.set(0, -0.05, 0.2);
+    mouth.rotation.set(Math.PI/2, 0, 0);
+    monsterGroup.add(mouth);
+    
+    // Legs
+    const legGeo = new THREE.CapsuleGeometry(0.06, 0.2, 4, 8);
+    const legMat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.7 });
+    
+    const frontLeftLeg = new THREE.Mesh(legGeo, legMat);
+    frontLeftLeg.position.set(0.15, -0.3, 0.1);
+    monsterGroup.add(frontLeftLeg);
+    
+    const frontRightLeg = new THREE.Mesh(legGeo, legMat);
+    frontRightLeg.position.set(-0.15, -0.3, 0.1);
+    monsterGroup.add(frontRightLeg);
+    
+    // Tiny horns or antennas
+    const hornGeo = new THREE.ConeGeometry(0.05, 0.15, 8);
+    const hornMat = new THREE.MeshStandardMaterial({ 
+        color: 0xFFFFFF,
+        roughness: 0.7
+    });
+    
+    const leftHorn = new THREE.Mesh(hornGeo, hornMat);
+    leftHorn.position.set(0.15, 0.3, 0);
+    leftHorn.rotation.set(0.2, 0, 0.3);
+    monsterGroup.add(leftHorn);
+    
+    const rightHorn = new THREE.Mesh(hornGeo, hornMat);
+    rightHorn.position.set(-0.15, 0.3, 0);
+    rightHorn.rotation.set(0.2, 0, -0.3);
+    monsterGroup.add(rightHorn);
+    
+    monsterGroup.position.copy(position);
+    monsterGroup.userData = {
+        velocity: new THREE.Vector3(
+            (Math.random() - 0.5) * config.monsters.speed,
+            0,
+            (Math.random() - 0.5) * config.monsters.speed
+        ),
+        jumpTime: Math.random() * Math.PI * 2,
+        originalY: position.y,
+        blink: {
+            timer: 0,
+            interval: 2 + Math.random() * 4
+        },
+        leftEye,
+        rightEye,
+        leftPupil,
+        rightPupil
+    };
+    
+    return monsterGroup;
 }
 
-loadFerretModels();
-
-// Function to find a new target for a ferret, possibly near an item
-function findNewTarget(ferretIndex) {
-    // 50% chance to head toward a random item
-    if (Math.random() > 0.5 && placedItems.length > 0) {
-        const randomItem = placedItems[Math.floor(Math.random() * placedItems.length)];
+function createMonsters() {
+    for (let i = 0; i < config.monsters.count; i++) {
+        const angle = (i / config.monsters.count) * Math.PI * 2;
+        const radius = 2.5 + Math.random() * 2;
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
         
-        return {
-            position: new THREE.Vector3(
-                randomItem.position.x + (Math.random() - 0.5) * 0.5,
-                0.2, // Keep ferret on the cloud
-                randomItem.position.z + (Math.random() - 0.5) * 0.5
-            ),
-            timeToNewTarget: CONFIG.minWanderTime + Math.random() * (CONFIG.maxWanderTime - CONFIG.minWanderTime)
-        };
-    } else {
-        // Otherwise, head to a random position
-        return {
-            position: new THREE.Vector3(
-                (Math.random() - 0.5) * 7,
-                0.2,
-                (Math.random() - 0.5) * 7
-            ),
-            timeToNewTarget: CONFIG.minWanderTime + Math.random() * (CONFIG.maxWanderTime - CONFIG.minWanderTime)
-        };
+        const monster = createMonster(
+            config.monsters.colors[i % config.monsters.colors.length],
+            new THREE.Vector3(x, 0.4, z)
+        );
+        
+        scene.add(monster);
+        monsters.push(monster);
     }
 }
 
-// Function to update ferret movement and behavior
-function updateFerrets(deltaTime) {
-    for (let i = 0; i < ferrets.length; i++) {
-        const ferret = ferrets[i];
-        const target = ferretTargets[i];
+// Update monster animations and positions
+function updateMonsters(time) {
+    for (const monster of monsters) {
+        const data = monster.userData;
         
-        // Update animation
-        if (ferretAnimations[i]) {
-            ferretAnimations[i].update(deltaTime);
+        // Update position
+        monster.position.x += data.velocity.x;
+        monster.position.z += data.velocity.z;
+        
+        // Bouncing movement
+        data.jumpTime += config.monsters.jumpFrequency;
+        monster.position.y = data.originalY + Math.abs(Math.sin(data.jumpTime)) * config.monsters.jumpHeight;
+        
+        // Rotate to face movement direction
+        if (data.velocity.x !== 0 || data.velocity.z !== 0) {
+            const angle = Math.atan2(data.velocity.x, data.velocity.z);
+            monster.rotation.y = angle;
         }
         
-        // Update target timer
-        target.timeToNewTarget -= deltaTime;
+        // Check boundary and change direction if needed
+        const distance = Math.sqrt(
+            monster.position.x * monster.position.x + 
+            monster.position.z * monster.position.z
+        );
         
-        // Choose a new target if timer expired
-        if (target.timeToNewTarget <= 0) {
-            ferretTargets[i] = findNewTarget(i);
+        if (distance > 4.5) {
+            // Reflect direction toward center
+            const toCenter = new THREE.Vector3(
+                -monster.position.x,
+                0,
+                -monster.position.z
+            ).normalize();
+            
+            data.velocity.x = toCenter.x * config.monsters.speed * (0.8 + Math.random() * 0.4);
+            data.velocity.z = toCenter.z * config.monsters.speed * (0.8 + Math.random() * 0.4);
         }
         
-        // Move toward target
-        const directionToTarget = new THREE.Vector3()
-            .subVectors(target.position, ferret.position)
-            .normalize();
-        
-        // Only move if not too close to target
-        if (ferret.position.distanceTo(target.position) > 0.2) {
-            ferret.position.x += directionToTarget.x * CONFIG.ferretSpeed;
-            ferret.position.z += directionToTarget.z * CONFIG.ferretSpeed;
-            
-            // Rotate to face direction of movement
-            const targetRotation = Math.atan2(directionToTarget.x, directionToTarget.z);
-            let rotationDiff = targetRotation - ferret.rotation.y;
-            
-            // Normalize the rotation difference to the range [-π, π]
-            while (rotationDiff > Math.PI) rotationDiff -= Math.PI * 2;
-            while (rotationDiff < -Math.PI) rotationDiff += Math.PI * 2;
-            
-            // Smoothly rotate toward the target direction
-            ferret.rotation.y += Math.sign(rotationDiff) * Math.min(
-                Math.abs(rotationDiff), 
-                CONFIG.ferretRotationSpeed
-            );
+        // Random direction change occasionally
+        if (Math.random() < 0.005) {
+            data.velocity.x = (Math.random() - 0.5) * config.monsters.speed;
+            data.velocity.z = (Math.random() - 0.5) * config.monsters.speed;
         }
         
-        // Check for interaction with items
-        for (const item of placedItems) {
-            if (ferret.position.distanceTo(item.position) < CONFIG.interactionDistance) {
-                // Apply small random force to simulate the ferret pushing the item
-                if (Math.random() < 0.02 && item.userData.body) {
-                    const pushForce = new CANNON.Vec3(
-                        (Math.random() - 0.5) * 2,
-                        Math.random() * 2,
-                        (Math.random() - 0.5) * 2
-                    );
-                    item.userData.body.applyImpulse(pushForce, item.userData.body.position);
-                }
+        // Blinking animation
+        data.blink.timer += 0.016;
+        if (data.blink.timer > data.blink.interval) {
+            // Blink
+            data.leftEye.scale.y = 0.1;
+            data.rightEye.scale.y = 0.1;
+            
+            if (data.blink.timer > data.blink.interval + 0.15) {
+                // Open eyes
+                data.leftEye.scale.y = 1;
+                data.rightEye.scale.y = 1;
+                data.blink.timer = 0;
+                data.blink.interval = 2 + Math.random() * 4; // Random blink interval
             }
         }
+        
+        // Move pupils a bit to look around
+        data.leftPupil.position.x = 0.12 + Math.sin(time * 0.5) * 0.02;
+        data.leftPupil.position.y = 0.1 + Math.cos(time * 0.7) * 0.02;
+        data.rightPupil.position.x = -0.12 + Math.sin(time * 0.5) * 0.02;
+        data.rightPupil.position.y = 0.1 + Math.cos(time * 0.7) * 0.02;
     }
 }
-
-// Add a clock for animation timing
-const clock = new THREE.Clock();
 
 // Animation variables
 let isAnimating = false;
@@ -1185,17 +1189,24 @@ function shakeBall() {
     document.getElementById('message').textContent = '...';
 }
 
+// Handle window resize
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
 // Animation loop
 function animate() {
     requestAnimationFrame(animate);
     
-    const deltaTime = clock.getDelta();
+    const time = performance.now() * 0.001; // Current time in seconds
     
     // Update physics
     world.step(1/60);
     
-    // Update ferrets
-    updateFerrets(deltaTime);
+    // Update monsters
+    updateMonsters(time);
     
     // Update mesh positions based on physics bodies
     for (const item of placedItems) {
@@ -1244,12 +1255,11 @@ function animate() {
     renderer.render(scene, camera);
 }
 
-// Handle window resize
-window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-});
+// Hide loading message when everything is ready
+document.getElementById('loading').style.opacity = '0';
+setTimeout(() => {
+    document.getElementById('loading').style.display = 'none';
+}, 1000);
 
 // Start animation
 animate();
